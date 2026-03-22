@@ -1,0 +1,227 @@
+import React, { useState } from 'react';
+import { View, Text, StyleSheet, FlatList, Pressable, Modal, TextInput } from 'react-native';
+import { useSelector, useDispatch } from 'react-redux';
+import { addGame, deleteGame } from '../store/redux/games-slice';
+import GameItem from '../components/GameItem';
+import GameSearchBar from '../components/GameSearchBar';
+
+function MyListScreen({ navigation }) {
+    const games = useSelector((state) => state.games.games);
+    const dispatch = useDispatch();
+
+    const [searchQuery, setSearchQuery] = useState('');
+    const [addModalVisible, setAddModalVisible] = useState(false);
+    const [newGameTitle, setNewGameTitle] = useState('');
+
+    const filteredGames = games.filter((g) =>
+        g.text.toLowerCase().includes(searchQuery.toLowerCase())
+    );
+
+    function addGameHandler() {
+        if (newGameTitle.trim().length === 0) return;
+        dispatch(addGame({ text: newGameTitle.trim() }));
+        setNewGameTitle('');
+        setAddModalVisible(false);
+    }
+
+    function deleteGameHandler(id) {
+        dispatch(deleteGame({ id }));
+    }
+
+    function selectGameHandler(gameName, gameId) {
+        navigation.navigate('GameDetails', { gameName, gameId });
+    }
+
+    return (
+        <View style={styles.container}>
+            <GameSearchBar
+                value={searchQuery}
+                onChangeText={setSearchQuery}
+                placeholder="Filter your library..."
+            />
+
+            {filteredGames.length === 0 ? (
+                <View style={styles.emptyState}>
+                    <Text style={styles.emptyIcon}>🎮</Text>
+                    <Text style={styles.emptyTitle}>
+                        {searchQuery ? 'No games match your search' : 'Your library is empty'}
+                    </Text>
+                    <Text style={styles.emptySubtitle}>
+                        {searchQuery ? 'Try a different title' : 'Tap + to add your first game'}
+                    </Text>
+                </View>
+            ) : (
+                <FlatList
+                    data={filteredGames}
+                    keyExtractor={(item) => item.id}
+                    renderItem={({ item }) => (
+                        <GameItem
+                            title={item.text}
+                            status={item.status}
+                            id={item.id}
+                            coverUrl={item.coverUrl}
+                            onDelete={deleteGameHandler}
+                            onSelectGame={selectGameHandler}
+                        />
+                    )}
+                    showsVerticalScrollIndicator={false}
+                />
+            )}
+
+            {/* FAB */}
+            <Pressable
+                style={({ pressed }) => [styles.fab, pressed && styles.fabPressed]}
+                onPress={() => setAddModalVisible(true)}
+            >
+                <Text style={styles.fabText}>＋</Text>
+            </Pressable>
+
+            {/* Add Game Modal */}
+            <Modal
+                visible={addModalVisible}
+                transparent
+                animationType="fade"
+                onRequestClose={() => setAddModalVisible(false)}
+            >
+                <Pressable style={styles.modalOverlay} onPress={() => setAddModalVisible(false)}>
+                    <Pressable style={styles.modalCard} onPress={(e) => e.stopPropagation()}>
+                        <Text style={styles.modalTitle}>Add Game</Text>
+                        <TextInput
+                            style={styles.modalInput}
+                            placeholder="Game title..."
+                            placeholderTextColor="#888"
+                            value={newGameTitle}
+                            onChangeText={setNewGameTitle}
+                            autoFocus
+                            onSubmitEditing={addGameHandler}
+                        />
+                        <View style={styles.modalActions}>
+                            <Pressable
+                                style={styles.cancelBtn}
+                                onPress={() => { setAddModalVisible(false); setNewGameTitle(''); }}
+                            >
+                                <Text style={styles.cancelBtnText}>Cancel</Text>
+                            </Pressable>
+                            <Pressable style={styles.addBtn} onPress={addGameHandler}>
+                                <Text style={styles.addBtnText}>Add</Text>
+                            </Pressable>
+                        </View>
+                    </Pressable>
+                </Pressable>
+            </Modal>
+        </View>
+    );
+}
+
+export default MyListScreen;
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+        backgroundColor: '#121212',
+        paddingHorizontal: 16,
+        paddingTop: 16,
+    },
+    emptyState: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        paddingBottom: 80,
+    },
+    emptyIcon: {
+        fontSize: 56,
+        marginBottom: 16,
+    },
+    emptyTitle: {
+        fontSize: 18,
+        fontWeight: '700',
+        color: '#ffffff',
+        marginBottom: 6,
+    },
+    emptySubtitle: {
+        fontSize: 14,
+        color: '#888888',
+    },
+    fab: {
+        position: 'absolute',
+        bottom: 28,
+        right: 24,
+        width: 58,
+        height: 58,
+        borderRadius: 29,
+        backgroundColor: '#b30000',
+        justifyContent: 'center',
+        alignItems: 'center',
+        elevation: 6,
+        shadowColor: '#b30000',
+        shadowOffset: { width: 0, height: 3 },
+        shadowOpacity: 0.5,
+        shadowRadius: 6,
+    },
+    fabPressed: {
+        opacity: 0.8,
+        transform: [{ scale: 0.95 }],
+    },
+    fabText: {
+        color: '#ffffff',
+        fontSize: 30,
+        lineHeight: 34,
+        fontWeight: '300',
+    },
+    modalOverlay: {
+        flex: 1,
+        backgroundColor: 'rgba(0,0,0,0.7)',
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    modalCard: {
+        backgroundColor: '#1a1a1a',
+        borderRadius: 14,
+        padding: 24,
+        width: '85%',
+        borderWidth: 1,
+        borderColor: '#333333',
+    },
+    modalTitle: {
+        color: '#ffffff',
+        fontSize: 20,
+        fontWeight: '700',
+        marginBottom: 16,
+    },
+    modalInput: {
+        backgroundColor: '#262626',
+        color: '#ffffff',
+        borderRadius: 8,
+        paddingHorizontal: 14,
+        paddingVertical: 10,
+        fontSize: 15,
+        borderWidth: 1,
+        borderColor: '#444444',
+        marginBottom: 20,
+    },
+    modalActions: {
+        flexDirection: 'row',
+        justifyContent: 'flex-end',
+        gap: 12,
+    },
+    cancelBtn: {
+        paddingHorizontal: 16,
+        paddingVertical: 10,
+    },
+    cancelBtnText: {
+        color: '#888888',
+        fontSize: 15,
+        fontWeight: '600',
+    },
+    addBtn: {
+        backgroundColor: '#b30000',
+        paddingHorizontal: 24,
+        paddingVertical: 10,
+        borderRadius: 8,
+    },
+    addBtnText: {
+        color: '#ffffff',
+        fontSize: 15,
+        fontWeight: '700',
+    },
+});
