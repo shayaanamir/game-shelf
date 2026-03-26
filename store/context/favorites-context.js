@@ -1,4 +1,5 @@
-import { createContext, useReducer } from 'react';
+import { createContext, useReducer, useEffect } from 'react';
+import { saveFavorites, loadFavorites } from '../../services/asyncStorageService';
 
 export const FavoritesContext = createContext({
     ids: [],
@@ -8,6 +9,8 @@ export const FavoritesContext = createContext({
 
 function favoritesReducer(state, action) {
     switch (action.type) {
+        case 'LOAD':
+            return action.payload.ids;
         case 'ADD':
             return [...state, action.payload.id];
         case 'REMOVE':
@@ -20,18 +23,31 @@ function favoritesReducer(state, action) {
 function FavoritesContextProvider({ children }) {
     const [favoritesState, dispatch] = useReducer(favoritesReducer, []);
 
+    // Load persisted favorites from AsyncStorage on mount
+    useEffect(() => {
+        async function loadPersistedFavorites() {
+            const ids = await loadFavorites();
+            dispatch({ type: 'LOAD', payload: { ids } });
+        }
+        loadPersistedFavorites();
+    }, []);
+
     function addFavorite(id) {
-        dispatch({ type: 'ADD', payload: { id: id } });
+        const newState = [...favoritesState, id];
+        dispatch({ type: 'ADD', payload: { id } });
+        saveFavorites(newState); // Persist to AsyncStorage
     }
 
     function removeFavorite(id) {
-        dispatch({ type: 'REMOVE', payload: { id: id } });
+        const newState = favoritesState.filter((fid) => fid !== id);
+        dispatch({ type: 'REMOVE', payload: { id } });
+        saveFavorites(newState); // Persist to AsyncStorage
     }
 
     const value = {
         ids: favoritesState,
-        addFavorite: addFavorite,
-        removeFavorite: removeFavorite,
+        addFavorite,
+        removeFavorite,
     };
 
     return <FavoritesContext.Provider value={value}>{children}</FavoritesContext.Provider>;

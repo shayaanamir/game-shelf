@@ -1,5 +1,6 @@
 import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
 import { useSelector } from 'react-redux';
+import { Ionicons } from '@expo/vector-icons';
 
 export default function HomeScreen({ navigation }) {
     const games = useSelector((state) => state.games.games);
@@ -22,7 +23,7 @@ export default function HomeScreen({ navigation }) {
                     style={({ pressed }) => [styles.actionCard, pressed && styles.pressed]}
                     onPress={() => navigation.navigate('Browse')}
                 >
-                    <Text style={styles.actionIcon}>🔍</Text>
+                    <Text style={styles.actionIcon}><Ionicons name="search" size={32} color="white" /></Text>
                     <Text style={styles.actionTitle}>Browse</Text>
                     <Text style={styles.actionDesc}>Find new games</Text>
                 </Pressable>
@@ -31,7 +32,7 @@ export default function HomeScreen({ navigation }) {
                     style={({ pressed }) => [styles.actionCard, pressed && styles.pressed]}
                     onPress={() => navigation.navigate('MyList')}
                 >
-                    <Text style={styles.actionIcon}>📚</Text>
+                    <Text style={styles.actionIcon}><Ionicons name="list" size={32} color="white" /></Text>
                     <Text style={styles.actionTitle}>My List</Text>
                     <Text style={styles.actionDesc}>Manage your library</Text>
                 </Pressable>

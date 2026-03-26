@@ -3,6 +3,7 @@ import { StyleSheet, View, FlatList, Text } from 'react-native';
 import { useSelector } from 'react-redux';
 import { FavoritesContext } from '../store/context/favorites-context';
 import GameItem from '../components/GameItem';
+import { Ionicons } from '@expo/vector-icons';
 
 function FavoritesScreen({ navigation }) {
     const favoriteGamesCtx = useContext(FavoritesContext);
@@ -19,7 +20,7 @@ function FavoritesScreen({ navigation }) {
     if (favoriteGames.length === 0) {
         return (
             <View style={styles.emptyContainer}>
-                <Text style={styles.emptyIcon}>☆</Text>
+                <Text style={styles.emptyIcon}><Ionicons name="star" size={128} color="white" /></Text>
                 <Text style={styles.emptyTitle}>No Favorites Yet</Text>
                 <Text style={styles.emptySubtitle}>
                     Open any game and tap "Add to Favorites"
@@ -39,7 +40,7 @@ function FavoritesScreen({ navigation }) {
                         status={item.status}
                         id={item.id}
                         coverUrl={item.coverUrl}
-                        onDelete={() => {}}
+                        onDelete={() => { }}
                         onSelectGame={selectGameHandler}
                     />
                 )}

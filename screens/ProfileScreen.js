@@ -18,7 +18,7 @@ export default function ProfileScreen({ navigation }) {
             <View style={styles.avatar}>
                 <Text style={styles.avatarText}>🎮</Text>
             </View>
-            <Text style={styles.username}>Gamer</Text>
+            <Text style={styles.username}>Shayaan</Text>
             <Text style={styles.subtitle}>Game Shelf Member</Text>
 
             {/* Stats Row */}

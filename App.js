@@ -5,9 +5,13 @@ import { createDrawerNavigator } from '@react-navigation/drawer';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { Provider } from 'react-redux';
-
+import { initDB } from './store/database';
+import { Ionicons } from '@expo/vector-icons';
 import { store } from './store/redux/store';
 import FavoritesContextProvider from './store/context/favorites-context';
+
+// Initialize SQLite database (creates tables if they don't exist)
+initDB();
 
 import BrowseScreen from './screens/BrowseScreen';
 import MyListScreen from './screens/MyListScreen';
@@ -35,6 +39,9 @@ function HomeTabs() {
         component={BrowseScreen}
         options={{
           title: 'Browse Games',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="search" size={size} color={color} />
+          ),
         }}
       />
       <BottomTabs.Screen
@@ -42,6 +49,9 @@ function HomeTabs() {
         component={MyListScreen}
         options={{
           title: 'My Game List',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="list" size={size} color={color} />
+          ),
         }}
       />
     </BottomTabs.Navigator>
@@ -95,6 +105,13 @@ function ProfileStack() {
         component={FavoritesScreen}
         options={{ title: 'My Favorites' }}
       />
+      <Stack.Screen
+        name="GameDetails"
+        component={GameDetailsScreen}
+        options={{
+          title: 'Game Details'
+        }}
+      />
     </Stack.Navigator>
   );
 }
@@ -135,7 +152,7 @@ export default function App() {
                 const routeName = getFocusedRouteNameFromRoute(route);
                 return {
                   title: 'Profile',
-                  headerShown: routeName !== 'Favorites'
+                  headerShown: routeName !== 'Favorites' && routeName !== 'GameDetails'
                 };
               }}
             />

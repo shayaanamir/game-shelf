@@ -1,10 +1,11 @@
 import React from 'react';
 import { View, TextInput, StyleSheet, Pressable, Text } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 
 const GameSearchBar = ({ value, onChangeText, placeholder, onSubmit }) => {
     return (
         <View style={styles.container}>
-            <Text style={styles.icon}>🔍</Text>
+            <Text style={styles.icon}><Ionicons name="search" size={24} color="white" /></Text>
             <TextInput
                 style={styles.input}
                 value={value}

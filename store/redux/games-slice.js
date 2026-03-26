@@ -6,13 +6,19 @@ const gamesSlice = createSlice({
         games: [],
     },
     reducers: {
+        // Bulk-load games from SQLite into Redux on app start
+        setGames: (state, action) => {
+            state.games = action.payload;
+        },
         addGame: (state, action) => {
-            state.games.push({
+            state.games.unshift({
+                id: action.payload.id,
                 text: action.payload.text,
-                status: 'Backlog',
-                id: Math.random().toString(),
+                status: action.payload.status ?? 'Backlog',
                 coverUrl: action.payload.coverUrl ?? null,
                 igdbId: action.payload.igdbId ?? null,
+                summary: action.payload.summary ?? null,
+                rating: action.payload.rating ?? null,
             });
         },
         deleteGame: (state, action) => {
@@ -35,5 +41,5 @@ const gamesSlice = createSlice({
     },
 });
 
-export const { addGame, deleteGame, toggleStatus, setStatus } = gamesSlice.actions;
+export const { setGames, addGame, deleteGame, toggleStatus, setStatus } = gamesSlice.actions;
 export default gamesSlice.reducer;

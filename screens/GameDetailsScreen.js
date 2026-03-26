@@ -5,6 +5,7 @@ import { useSelector, useDispatch } from 'react-redux';
 import { Picker } from '@react-native-picker/picker';
 import { FavoritesContext } from '../store/context/favorites-context';
 import { setStatus } from '../store/redux/games-slice';
+import { updateGameStatus } from '../store/database';
 
 const STATUS_COLORS = {
     Backlog: { bg: '#333333', text: '#cccccc' },
@@ -36,7 +37,8 @@ function GameDetailsScreen({ route }) {
 
     function statusChangeHandler(itemValue) {
         if (gameId) {
-            dispatch(setStatus({ id: gameId, status: itemValue }));
+            updateGameStatus(gameId, itemValue); // Persist to SQLite
+            dispatch(setStatus({ id: gameId, status: itemValue })); // Update Redux
         }
     }
 
@@ -80,9 +82,9 @@ function GameDetailsScreen({ route }) {
                             style={styles.picker}
                             dropdownIconColor="#b30000"
                         >
-                            <Picker.Item label="Backlog" value="Backlog" color="#ffffff" />
-                            <Picker.Item label="Playing" value="Playing" color="#ffffff" />
-                            <Picker.Item label="Completed" value="Completed" color="#ffffff" />
+                            <Picker.Item label="Backlog" value="Backlog" />
+                            <Picker.Item label="Playing" value="Playing" />
+                            <Picker.Item label="Completed" value="Completed" />
                         </Picker>
                     </View>
                 </View>
@@ -97,7 +99,7 @@ function GameDetailsScreen({ route }) {
                     onPress={toggleFavoriteStatusHandler}
                 >
                     <Text style={styles.favoriteBtnText}>
-                        {isFavorite ? '★  Remove from Favorites' : '☆  Add to Favorites'}
+                        {isFavorite ? '  Remove from Favorites' : '  Add to Favorites'}
                     </Text>
                 </Pressable>
             </View>
