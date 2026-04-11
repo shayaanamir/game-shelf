@@ -133,17 +133,17 @@ export async function fetchGameById(igdbId) {
 }
 
 /**
- * Fetches popular/trending games from IGDB.
- * Sorted by rating descending, filtered to games with a decent rating.
+ * Fetches popular games from IGDB using the hypes (popscore) field.
+ * Sorted by hypes descending — this is IGDB's built-in popularity metric.
  * @param {number} limit - Max results (default 10)
  */
 export async function fetchPopularGames(limit = 10) {
     const token = await fetchToken();
 
     const body = `
-        fields id, name, cover.url, summary, rating, first_release_date, genres.name;
-        where rating > 75 & cover != null & version_parent = null;
-        sort rating desc;
+        fields id, name, cover.url, summary, rating, first_release_date, genres.name, hypes;
+        where hypes != null & cover != null & version_parent = null;
+        sort hypes desc;
         limit ${limit};
     `;
 
@@ -170,9 +170,11 @@ export async function fetchPopularGames(limit = 10) {
             : null,
         summary: game.summary ?? null,
         rating: game.rating ? Math.round(game.rating) : null,
+        hypes: game.hypes ?? null,
         releaseYear: game.first_release_date
             ? new Date(game.first_release_date * 1000).getFullYear()
             : null,
         genres: game.genres?.map(g => g.name) ?? [],
     }));
 }
+

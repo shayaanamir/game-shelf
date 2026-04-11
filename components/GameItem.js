@@ -61,6 +61,7 @@ export default GameItem;
 const styles = StyleSheet.create({
     card: {
         flex: 1,
+        maxWidth: '50%',
         backgroundColor: '#1a1a1a',
         borderRadius: 12,
         overflow: 'hidden',
