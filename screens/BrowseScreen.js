@@ -126,11 +126,12 @@ function BrowseScreen() {
                     keyExtractor={(item) => String(item.igdbId)}
                     numColumns={2}
                     columnWrapperStyle={styles.columnWrapper}
-                    renderItem={({ item }) => (
+                    renderItem={({ item, index }) => (
                         <BrowseGameCard
                             game={item}
                             isInLibrary={libraryIgdbIds.has(item.igdbId)}
                             onAdd={handleAddToLibrary}
+                            index={index}
                         />
                     )}
                     showsVerticalScrollIndicator={false}

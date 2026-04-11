@@ -37,7 +37,7 @@ function FavoritesScreen({ navigation }) {
                 numColumns={2}
                 columnWrapperStyle={styles.columnWrapper}
                 contentContainerStyle={styles.gridContent}
-                renderItem={({ item }) => (
+                renderItem={({ item, index }) => (
                     <GameItem
                         title={item.text}
                         status={item.status}
@@ -45,6 +45,7 @@ function FavoritesScreen({ navigation }) {
                         coverUrl={item.coverUrl}
                         onDelete={() => { }}
                         onSelectGame={selectGameHandler}
+                        index={index}
                     />
                 )}
                 showsVerticalScrollIndicator={false}

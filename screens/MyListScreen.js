@@ -87,7 +87,7 @@ function MyListScreen({ navigation }) {
                     keyExtractor={(item) => item.id}
                     numColumns={2}
                     columnWrapperStyle={styles.columnWrapper}
-                    renderItem={({ item }) => (
+                    renderItem={({ item, index }) => (
                         <GameItem
                             title={item.text}
                             status={item.status}
@@ -95,6 +95,7 @@ function MyListScreen({ navigation }) {
                             coverUrl={item.coverUrl}
                             onDelete={deleteGameHandler}
                             onSelectGame={selectGameHandler}
+                            index={index}
                         />
                     )}
                     showsVerticalScrollIndicator={false}

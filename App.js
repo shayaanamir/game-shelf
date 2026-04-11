@@ -13,6 +13,7 @@ import FavoritesContextProvider from './store/context/favorites-context';
 // Initialize SQLite database (creates tables if they don't exist)
 initDB();
 
+import HomeScreen from './screens/HomeScreen';
 import BrowseScreen from './screens/BrowseScreen';
 import MyListScreen from './screens/MyListScreen';
 import ProfileScreen from './screens/ProfileScreen';
@@ -34,6 +35,16 @@ function HomeTabs() {
         sceneContainerStyle: { backgroundColor: '#121212' }
       }}
     >
+      <BottomTabs.Screen
+        name="Dashboard"
+        component={HomeScreen}
+        options={{
+          title: 'Home',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="home" size={size} color={color} />
+          ),
+        }}
+      />
       <BottomTabs.Screen
         name="Browse"
         component={BrowseScreen}

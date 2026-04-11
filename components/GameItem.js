@@ -1,5 +1,5 @@
-import React, { useContext } from 'react';
-import { View, Text, StyleSheet, Pressable } from 'react-native';
+import React, { useContext, useRef, useEffect } from 'react';
+import { View, Text, StyleSheet, Pressable, Animated } from 'react-native';
 import { Image } from 'expo-image';
 import { FavoritesContext } from '../store/context/favorites-context';
 
@@ -9,69 +9,106 @@ const STATUS_COLORS = {
     Completed: { bg: '#0a3d1f', text: '#4caf50' },
 };
 
-const GameItem = ({ title, status, id, coverUrl, onDelete, onSelectGame }) => {
+const GameItem = ({ title, status, id, coverUrl, onDelete, onSelectGame, index = 0 }) => {
     const favoriteGamesCtx = useContext(FavoritesContext);
     const isFavorite = favoriteGamesCtx.ids.includes(title);
     const statusStyle = STATUS_COLORS[status] || STATUS_COLORS.Backlog;
 
+    const scaleAnim = useRef(new Animated.Value(1)).current;
+    const fadeAnim = useRef(new Animated.Value(0)).current;
+    const translateY = useRef(new Animated.Value(20)).current;
+
+    useEffect(() => {
+        Animated.parallel([
+            Animated.timing(fadeAnim, {
+                toValue: 1,
+                duration: 400,
+                delay: index * 50,
+                useNativeDriver: true,
+            }),
+            Animated.timing(translateY, {
+                toValue: 0,
+                duration: 400,
+                delay: index * 50,
+                useNativeDriver: true,
+            })
+        ]).start();
+    }, [index]);
+
+    const handlePressIn = () => {
+        Animated.spring(scaleAnim, {
+            toValue: 0.95,
+            useNativeDriver: true,
+        }).start();
+    };
+
+    const handlePressOut = () => {
+        Animated.spring(scaleAnim, {
+            toValue: 1,
+            useNativeDriver: true,
+        }).start();
+    };
+
     return (
-        <Pressable
-            onPress={() => onSelectGame(title, id)}
-            onLongPress={() => onDelete(id)}
-            style={({ pressed }) => [styles.card, pressed && styles.pressed]}
-        >
-            {/* Cover Image */}
-            <View style={styles.coverWrapper}>
-                {coverUrl ? (
-                    <Image
-                        source={{ uri: coverUrl }}
-                        style={styles.cover}
-                        contentFit="cover"
-                        transition={300}
-                    />
-                ) : (
-                    <View style={[styles.cover, styles.coverPlaceholder]}>
-                        <Text style={styles.coverIcon}>🎮</Text>
-                    </View>
-                )}
+        <Animated.View style={[styles.cardContainer, { opacity: fadeAnim, transform: [{ scale: scaleAnim }, { translateY }] }]}>
+            <Pressable
+                onPress={() => onSelectGame(title, id)}
+                onLongPress={() => onDelete(id)}
+                onPressIn={handlePressIn}
+                onPressOut={handlePressOut}
+                style={styles.card}
+            >
+                {/* Cover Image */}
+                <View style={styles.coverWrapper}>
+                    {coverUrl ? (
+                        <Image
+                            source={{ uri: coverUrl }}
+                            style={styles.cover}
+                            contentFit="cover"
+                            transition={300}
+                        />
+                    ) : (
+                        <View style={[styles.cover, styles.coverPlaceholder]}>
+                            <Text style={styles.coverIcon}>🎮</Text>
+                        </View>
+                    )}
 
-                {/* Favorite star badge */}
-                {isFavorite && (
-                    <View style={styles.starBadge}>
-                        <Text style={styles.starText}>★</Text>
-                    </View>
-                )}
+                    {/* Favorite star badge */}
+                    {isFavorite && (
+                        <View style={styles.starBadge}>
+                            <Text style={styles.starText}>★</Text>
+                        </View>
+                    )}
 
-                {/* Status chip overlaid on bottom of cover */}
-                <View style={[styles.statusChip, { backgroundColor: statusStyle.bg }]}>
-                    <Text style={[styles.statusChipText, { color: statusStyle.text }]}>{status}</Text>
+                    {/* Status chip overlaid on bottom of cover */}
+                    <View style={[styles.statusChip, { backgroundColor: statusStyle.bg }]}>
+                        <Text style={[styles.statusChipText, { color: statusStyle.text }]}>{status}</Text>
+                    </View>
                 </View>
-            </View>
 
-            {/* Title */}
-            <View style={styles.info}>
-                <Text style={styles.title} numberOfLines={2}>{title}</Text>
-            </View>
-        </Pressable>
+                {/* Title */}
+                <View style={styles.info}>
+                    <Text style={styles.title} numberOfLines={2}>{title}</Text>
+                </View>
+            </Pressable>
+        </Animated.View>
     );
 };
 
 export default GameItem;
 
 const styles = StyleSheet.create({
-    card: {
+    cardContainer: {
         flex: 1,
         maxWidth: '50%',
+        margin: 6,
+    },
+    card: {
         backgroundColor: '#1a1a1a',
         borderRadius: 12,
         overflow: 'hidden',
         borderWidth: 1,
         borderColor: '#2a2a2a',
-        margin: 6,
-    },
-    pressed: {
-        opacity: 0.75,
-        transform: [{ scale: 0.97 }],
     },
     coverWrapper: {
         position: 'relative',

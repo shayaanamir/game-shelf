@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
     View, Text, StyleSheet, Pressable,
-    ScrollView, FlatList, ActivityIndicator
+    ScrollView, FlatList, ActivityIndicator, Animated
 } from 'react-native';
 import { Image } from 'expo-image';
 import { useSelector } from 'react-redux';
@@ -21,7 +21,23 @@ export default function HomeScreen({ navigation }) {
     const [popularGames, setPopularGames] = useState([]);
     const [loadingPopular, setLoadingPopular] = useState(true);
 
+    const fadeHero = useRef(new Animated.Value(0)).current;
+    const fadeActions = useRef(new Animated.Value(0)).current;
+
     useEffect(() => {
+        Animated.stagger(150, [
+            Animated.timing(fadeHero, {
+                toValue: 1,
+                duration: 600,
+                useNativeDriver: true,
+            }),
+            Animated.timing(fadeActions, {
+                toValue: 1,
+                duration: 600,
+                useNativeDriver: true,
+            })
+        ]).start();
+
         fetchPopularGames(10)
             .then(setPopularGames)
             .catch(() => setPopularGames([]))
@@ -31,34 +47,36 @@ export default function HomeScreen({ navigation }) {
     return (
         <ScrollView style={styles.screen} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
             {/* Hero */}
-            <View style={styles.hero}>
+            <Animated.View style={[styles.hero, { opacity: fadeHero }]}>
                 <Text style={styles.heroLabel}>WELCOME TO</Text>
                 <Text style={styles.heroTitle}>Game Shelf</Text>
                 <Text style={styles.heroSubtitle}>Your personal video game library</Text>
                 <View style={styles.heroDivider} />
-            </View>
+            </Animated.View>
 
             {/* Quick Actions */}
-            <Text style={styles.sectionTitle}>QUICK ACTIONS</Text>
-            <View style={styles.actionRow}>
-                <Pressable
-                    style={({ pressed }) => [styles.actionCard, pressed && styles.pressed]}
-                    onPress={() => navigation.navigate('Browse')}
-                >
-                    <Ionicons name="search" size={28} color="#b30000" />
-                    <Text style={styles.actionTitle}>Browse</Text>
-                    <Text style={styles.actionDesc}>Find new games</Text>
-                </Pressable>
+            <Animated.View style={{ opacity: fadeActions }}>
+                <Text style={styles.sectionTitle}>QUICK ACTIONS</Text>
+                <View style={styles.actionRow}>
+                    <Pressable
+                        style={({ pressed }) => [styles.actionCard, pressed && styles.pressed]}
+                        onPress={() => navigation.navigate('Browse')}
+                    >
+                        <Ionicons name="search" size={28} color="#b30000" />
+                        <Text style={styles.actionTitle}>Browse</Text>
+                        <Text style={styles.actionDesc}>Find new games</Text>
+                    </Pressable>
 
-                <Pressable
-                    style={({ pressed }) => [styles.actionCard, pressed && styles.pressed]}
-                    onPress={() => navigation.navigate('MyList')}
-                >
-                    <Ionicons name="library" size={28} color="#b30000" />
-                    <Text style={styles.actionTitle}>My Library</Text>
-                    <Text style={styles.actionDesc}>Manage your games</Text>
-                </Pressable>
-            </View>
+                    <Pressable
+                        style={({ pressed }) => [styles.actionCard, pressed && styles.pressed]}
+                        onPress={() => navigation.navigate('MyList')}
+                    >
+                        <Ionicons name="library" size={28} color="#b30000" />
+                        <Text style={styles.actionTitle}>My Library</Text>
+                        <Text style={styles.actionDesc}>Manage your games</Text>
+                    </Pressable>
+                </View>
+            </Animated.View>
 
             {/* Popular Games */}
             <Text style={styles.sectionTitle}>POPULAR RIGHT NOW</Text>
