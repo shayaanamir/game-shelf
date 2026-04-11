@@ -107,6 +107,8 @@ function MyListScreen({ navigation }) {
                 <FlatList
                     data={filteredGames}
                     keyExtractor={(item) => item.id}
+                    numColumns={2}
+                    columnWrapperStyle={styles.columnWrapper}
                     renderItem={({ item }) => (
                         <GameItem
                             title={item.text}
@@ -118,6 +120,7 @@ function MyListScreen({ navigation }) {
                         />
                     )}
                     showsVerticalScrollIndicator={false}
+                    contentContainerStyle={styles.gridContent}
                 />
             )}
 
@@ -172,8 +175,14 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
         backgroundColor: '#121212',
-        paddingHorizontal: 16,
+        paddingHorizontal: 10,
         paddingTop: 16,
+    },
+    columnWrapper: {
+        justifyContent: 'flex-start',
+    },
+    gridContent: {
+        paddingBottom: 100,
     },
     centered: {
         justifyContent: 'center',

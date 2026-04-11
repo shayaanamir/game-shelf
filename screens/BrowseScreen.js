@@ -118,6 +118,8 @@ function BrowseScreen() {
                 <FlatList
                     data={results}
                     keyExtractor={(item) => String(item.igdbId)}
+                    numColumns={2}
+                    columnWrapperStyle={styles.columnWrapper}
                     renderItem={({ item }) => (
                         <BrowseGameCard
                             game={item}
@@ -126,6 +128,7 @@ function BrowseScreen() {
                         />
                     )}
                     showsVerticalScrollIndicator={false}
+                    contentContainerStyle={styles.gridContent}
                     ListHeaderComponent={
                         <Text style={styles.resultsCount}>
                             {results.length} result{results.length !== 1 ? 's' : ''}
@@ -143,8 +146,14 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
         backgroundColor: '#121212',
-        paddingHorizontal: 16,
+        paddingHorizontal: 10,
         paddingTop: 16,
+    },
+    columnWrapper: {
+        justifyContent: 'flex-start',
+    },
+    gridContent: {
+        paddingBottom: 40,
     },
     centered: {
         flex: 1,

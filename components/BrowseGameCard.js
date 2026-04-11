@@ -3,45 +3,43 @@ import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { Image } from 'expo-image';
 
 /**
- * BrowseGameCard
- * Displays a single IGDB search result with cover, title, rating,
- * release year, and an "Add to Library" button.
+ * BrowseGameCard (Grid version)
+ * Vertical portrait card: cover top, info bottom.
+ * Designed for use in a 2-column FlatList grid.
  */
 const BrowseGameCard = ({ game, onAdd, isInLibrary }) => {
     return (
         <View style={styles.card}>
             {/* Cover */}
-            {game.coverUrl ? (
-                <Image
-                    source={{ uri: game.coverUrl }}
-                    style={styles.cover}
-                    contentFit="cover"
-                    transition={300}
-                />
-            ) : (
-                <View style={[styles.cover, styles.coverPlaceholder]}>
-                    <Text style={styles.coverIcon}>🎮</Text>
-                </View>
-            )}
+            <View style={styles.coverWrapper}>
+                {game.coverUrl ? (
+                    <Image
+                        source={{ uri: game.coverUrl }}
+                        style={styles.cover}
+                        contentFit="cover"
+                        transition={300}
+                    />
+                ) : (
+                    <View style={[styles.cover, styles.coverPlaceholder]}>
+                        <Text style={styles.coverIcon}>🎮</Text>
+                    </View>
+                )}
+
+                {/* Rating badge on cover */}
+                {game.rating && (
+                    <View style={styles.ratingBadge}>
+                        <Text style={styles.ratingText}>⭐ {game.rating}</Text>
+                    </View>
+                )}
+            </View>
 
             {/* Info */}
             <View style={styles.info}>
                 <Text style={styles.title} numberOfLines={2}>{game.name}</Text>
 
-                <View style={styles.metaRow}>
-                    {game.releaseYear && (
-                        <Text style={styles.metaText}>{game.releaseYear}</Text>
-                    )}
-                    {game.rating && (
-                        <View style={styles.ratingBadge}>
-                            <Text style={styles.ratingText}>⭐ {game.rating}</Text>
-                        </View>
-                    )}
-                </View>
-
-                {game.genres?.length > 0 && (
-                    <Text style={styles.genres} numberOfLines={1}>
-                        {game.genres.slice(0, 2).join(' · ')}
+                {(game.releaseYear || game.genres?.length > 0) && (
+                    <Text style={styles.meta} numberOfLines={1}>
+                        {[game.releaseYear, game.genres?.slice(0, 1)[0]].filter(Boolean).join(' · ')}
                     </Text>
                 )}
 
@@ -55,7 +53,7 @@ const BrowseGameCard = ({ game, onAdd, isInLibrary }) => {
                     disabled={isInLibrary}
                 >
                     <Text style={[styles.addBtnText, isInLibrary && styles.addBtnTextDisabled]}>
-                        {isInLibrary ? '✓ In Library' : '+ Add to Library'}
+                        {isInLibrary ? '✓ In Library' : '+ Add'}
                     </Text>
                 </Pressable>
             </View>
@@ -67,17 +65,22 @@ export default BrowseGameCard;
 
 const styles = StyleSheet.create({
     card: {
-        flexDirection: 'row',
+        flex: 1,
         backgroundColor: '#1a1a1a',
-        borderRadius: 10,
-        marginBottom: 12,
+        borderRadius: 12,
+        margin: 6,
         overflow: 'hidden',
         borderWidth: 1,
         borderColor: '#2a2a2a',
     },
+    coverWrapper: {
+        position: 'relative',
+        width: '100%',
+        aspectRatio: 3 / 4,
+    },
     cover: {
-        width: 90,
-        height: 120,
+        width: '100%',
+        height: '100%',
         backgroundColor: '#2a2a2a',
     },
     coverPlaceholder: {
@@ -85,50 +88,43 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     coverIcon: {
-        fontSize: 30,
+        fontSize: 36,
+    },
+    ratingBadge: {
+        position: 'absolute',
+        top: 8,
+        right: 8,
+        backgroundColor: 'rgba(0,0,0,0.7)',
+        borderRadius: 10,
+        paddingHorizontal: 7,
+        paddingVertical: 3,
+    },
+    ratingText: {
+        color: '#ffffff',
+        fontSize: 10,
+        fontWeight: '700',
     },
     info: {
-        flex: 1,
-        padding: 12,
-        justifyContent: 'space-between',
+        padding: 10,
+        paddingTop: 8,
+        gap: 6,
     },
     title: {
         color: '#ffffff',
-        fontSize: 15,
+        fontSize: 13,
         fontWeight: '700',
-        lineHeight: 20,
-        marginBottom: 4,
+        lineHeight: 18,
     },
-    metaRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: 8,
-        marginBottom: 4,
-    },
-    metaText: {
+    meta: {
         color: '#888888',
-        fontSize: 12,
-    },
-    ratingBadge: {
-        backgroundColor: '#2a2a2a',
-        borderRadius: 4,
-        paddingHorizontal: 6,
-        paddingVertical: 2,
-    },
-    ratingText: {
-        color: '#cccccc',
         fontSize: 11,
-    },
-    genres: {
-        color: '#666666',
-        fontSize: 11,
-        marginBottom: 8,
     },
     addBtn: {
         backgroundColor: '#b30000',
         borderRadius: 6,
-        paddingVertical: 7,
+        paddingVertical: 6,
         alignItems: 'center',
+        marginTop: 2,
     },
     addBtnDisabled: {
         backgroundColor: '#1f3a1f',
@@ -138,7 +134,7 @@ const styles = StyleSheet.create({
     },
     addBtnText: {
         color: '#ffffff',
-        fontSize: 12,
+        fontSize: 11,
         fontWeight: '700',
     },
     addBtnTextDisabled: {

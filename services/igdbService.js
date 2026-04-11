@@ -131,3 +131,48 @@ export async function fetchGameById(igdbId) {
         genres: game.genres?.map(g => g.name) ?? [],
     };
 }
+
+/**
+ * Fetches popular/trending games from IGDB.
+ * Sorted by rating descending, filtered to games with a decent rating.
+ * @param {number} limit - Max results (default 10)
+ */
+export async function fetchPopularGames(limit = 10) {
+    const token = await fetchToken();
+
+    const body = `
+        fields id, name, cover.url, summary, rating, first_release_date, genres.name;
+        where rating > 75 & cover != null & version_parent = null;
+        sort rating desc;
+        limit ${limit};
+    `;
+
+    const response = await fetch(`${IGDB_BASE_URL}/games`, {
+        method: 'POST',
+        headers: {
+            'Client-ID': IGDB_CLIENT_ID,
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'text/plain',
+        },
+        body,
+    });
+
+    if (!response.ok) {
+        throw new Error(`IGDB popular fetch failed: ${response.status}`);
+    }
+
+    const games = await response.json();
+    return games.map(game => ({
+        igdbId: game.id,
+        name: game.name,
+        coverUrl: game.cover?.url
+            ? 'https:' + game.cover.url.replace('t_thumb', 't_cover_big')
+            : null,
+        summary: game.summary ?? null,
+        rating: game.rating ? Math.round(game.rating) : null,
+        releaseYear: game.first_release_date
+            ? new Date(game.first_release_date * 1000).getFullYear()
+            : null,
+        genres: game.genres?.map(g => g.name) ?? [],
+    }));
+}

@@ -20,33 +20,38 @@ const GameItem = ({ title, status, id, coverUrl, onDelete, onSelectGame }) => {
             onLongPress={() => onDelete(id)}
             style={({ pressed }) => [styles.card, pressed && styles.pressed]}
         >
-            {/* Cover Image or Placeholder */}
-            {coverUrl ? (
-                <Image
-                    source={{ uri: coverUrl }}
-                    style={styles.cover}
-                    contentFit="cover"
-                    transition={300}
-                />
-            ) : (
-                <View style={[styles.cover, styles.coverPlaceholder]}>
-                    <Text style={styles.coverIcon}>🎮</Text>
-                </View>
-            )}
+            {/* Cover Image */}
+            <View style={styles.coverWrapper}>
+                {coverUrl ? (
+                    <Image
+                        source={{ uri: coverUrl }}
+                        style={styles.cover}
+                        contentFit="cover"
+                        transition={300}
+                    />
+                ) : (
+                    <View style={[styles.cover, styles.coverPlaceholder]}>
+                        <Text style={styles.coverIcon}>🎮</Text>
+                    </View>
+                )}
 
-            {/* Info */}
-            <View style={styles.info}>
-                <View style={styles.titleRow}>
-                    <Text style={styles.title} numberOfLines={2}>{title}</Text>
-                    {isFavorite && <Text style={styles.star}>★</Text>}
-                </View>
-                <View style={[styles.badge, { backgroundColor: statusStyle.bg }]}>
-                    <Text style={[styles.badgeText, { color: statusStyle.text }]}>{status}</Text>
+                {/* Favorite star badge */}
+                {isFavorite && (
+                    <View style={styles.starBadge}>
+                        <Text style={styles.starText}>★</Text>
+                    </View>
+                )}
+
+                {/* Status chip overlaid on bottom of cover */}
+                <View style={[styles.statusChip, { backgroundColor: statusStyle.bg }]}>
+                    <Text style={[styles.statusChipText, { color: statusStyle.text }]}>{status}</Text>
                 </View>
             </View>
 
-            {/* Red left accent bar */}
-            <View style={styles.accentBar} />
+            {/* Title */}
+            <View style={styles.info}>
+                <Text style={styles.title} numberOfLines={2}>{title}</Text>
+            </View>
         </Pressable>
     );
 };
@@ -55,30 +60,26 @@ export default GameItem;
 
 const styles = StyleSheet.create({
     card: {
-        flexDirection: 'row',
+        flex: 1,
         backgroundColor: '#1a1a1a',
-        borderRadius: 10,
-        marginBottom: 12,
+        borderRadius: 12,
         overflow: 'hidden',
         borderWidth: 1,
         borderColor: '#2a2a2a',
-        position: 'relative',
-        minHeight: 90,
+        margin: 6,
     },
     pressed: {
         opacity: 0.75,
+        transform: [{ scale: 0.97 }],
     },
-    accentBar: {
-        position: 'absolute',
-        left: 0,
-        top: 0,
-        bottom: 0,
-        width: 4,
-        backgroundColor: '#b30000',
+    coverWrapper: {
+        position: 'relative',
+        width: '100%',
+        aspectRatio: 3 / 4,
     },
     cover: {
-        width: 65,
-        height: 90,
+        width: '100%',
+        height: '100%',
         backgroundColor: '#2a2a2a',
     },
     coverPlaceholder: {
@@ -86,41 +87,45 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     coverIcon: {
-        fontSize: 24,
+        fontSize: 36,
     },
-    info: {
-        flex: 1,
-        padding: 12,
-        justifyContent: 'space-between',
+    starBadge: {
+        position: 'absolute',
+        top: 8,
+        right: 8,
+        backgroundColor: 'rgba(0,0,0,0.6)',
+        borderRadius: 12,
+        width: 24,
+        height: 24,
+        justifyContent: 'center',
+        alignItems: 'center',
     },
-    titleRow: {
-        flexDirection: 'row',
-        alignItems: 'flex-start',
-        gap: 6,
+    starText: {
+        color: '#FFD700',
+        fontSize: 13,
     },
-    title: {
-        flex: 1,
-        fontSize: 15,
-        fontWeight: '600',
-        color: '#ffffff',
-        lineHeight: 20,
-    },
-    star: {
-        color: '#ffffff',
-        fontSize: 16,
-        marginTop: 1,
-    },
-    badge: {
-        alignSelf: 'flex-start',
-        paddingHorizontal: 10,
+    statusChip: {
+        position: 'absolute',
+        bottom: 8,
+        left: 8,
+        paddingHorizontal: 8,
         paddingVertical: 3,
         borderRadius: 20,
-        marginTop: 8,
     },
-    badgeText: {
-        fontSize: 11,
+    statusChipText: {
+        fontSize: 10,
         fontWeight: '700',
         letterSpacing: 0.5,
         textTransform: 'uppercase',
+    },
+    info: {
+        padding: 10,
+        paddingTop: 8,
+    },
+    title: {
+        fontSize: 13,
+        fontWeight: '600',
+        color: '#ffffff',
+        lineHeight: 18,
     },
 });

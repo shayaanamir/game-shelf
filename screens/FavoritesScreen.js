@@ -34,6 +34,9 @@ function FavoritesScreen({ navigation }) {
             <FlatList
                 data={favoriteGames}
                 keyExtractor={(item) => item.id}
+                numColumns={2}
+                columnWrapperStyle={styles.columnWrapper}
+                contentContainerStyle={styles.gridContent}
                 renderItem={({ item }) => (
                     <GameItem
                         title={item.text}
@@ -56,8 +59,14 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
         backgroundColor: '#121212',
-        paddingHorizontal: 16,
+        paddingHorizontal: 10,
         paddingTop: 16,
+    },
+    columnWrapper: {
+        justifyContent: 'flex-start',
+    },
+    gridContent: {
+        paddingBottom: 40,
     },
     emptyContainer: {
         flex: 1,
